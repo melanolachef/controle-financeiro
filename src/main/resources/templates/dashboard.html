@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Controle Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #4f46e5;
+            --dark-bg: #111827;
+            --light-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --light-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--dark-bg);
+            color: #9ca3af;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .brand:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: #d1d5db;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        /* CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        /* CARDS */
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-color);
+            margin-top: 5px;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .bg-icon-blue {
+            background-color: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .bg-icon-green {
+            background-color: #f0fdf4;
+            color: #22c55e;
+        }
+
+        .bg-icon-purple {
+            background-color: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        .bg-icon-amber {
+            background-color: #fffbeb;
+            color: #f59e0b;
+        }
+
+        body.dark-mode .bg-icon-blue {
+            background-color: rgba(59, 130, 246, 0.15);
+        }
+
+        body.dark-mode .bg-icon-green {
+            background-color: rgba(34, 197, 94, 0.15);
+        }
+
+        body.dark-mode .bg-icon-purple {
+            background-color: rgba(139, 92, 246, 0.15);
+        }
+
+        body.dark-mode .bg-icon-amber {
+            background-color: rgba(245, 158, 11, 0.15);
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: var(--card-bg);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table td {
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 24px;
+        }
+
+        .badge-cat {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body th:classappend="${globalConfig.temaEscuro ? 'dark-mode' : ''}"
+    th:style="'--primary-color:' + ${globalConfig.corPrimaria}">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <a href="/" class="brand">
+            <i class="bi bi-wallet2" style="color: var(--primary-color);"></i>
+            <span>Financeiro</span>
+        </a>
+        <nav>
+            <div class="menu-label">Principal</div>
+            <a href="/" class="nav-link active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+
+            <div class="menu-label">Movimentações</div>
+            <a href="/gastos" class="nav-link"><i class="bi bi-cash-stack"></i> Gastos</a>
+            <a href="/cartoes" class="nav-link"><i class="bi bi-credit-card-fill"></i> Cartões</a>
+            <a href="/parcelas" class="nav-link"><i class="bi bi-calendar-check"></i> Parcelas</a>
+
+            <div class="menu-label">Patrimônio</div>
+            <a href="/investimentos" class="nav-link"><i class="bi bi-graph-up-arrow"></i> Investimentos</a>
+
+            <div class="menu-label">Sistema</div>
+            <a href="/configuracoes" class="nav-link"><i class="bi bi-gear-fill"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto">
+            <form th:action="@{/logout}" method="post">
+                <button class="nav-link bg-transparent border-0 w-100 text-start text-danger"><i
+                        class="bi bi-box-arrow-left"></i> Sair</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold m-0" style="color: var(--text-color)">Painel Financeiro</h2>
+                <p class="m-0" style="color: var(--text-muted)">Bem-vindo, <strong
+                        th:text="${globalConfig.nomeUsuario}">Lucas</strong>. Aqui está o resumo das suas finanças.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="/gastos" class="btn px-4"
+                    style="background-color: var(--primary-color); color: white; font-weight: bold; border-radius: 10px;"><i
+                        class="bi bi-plus-lg"></i> Novo Gasto</a>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Gastos do Mês</div>
+                        <div class="kpi-value">R$ <span
+                                th:text="${#numbers.formatDecimal(totalGastosMes, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </div>
+                        <small class="text-danger fw-bold"><i class="bi bi-arrow-down"></i> Despesas</small>
+                    </div>
+                    <div class="kpi-icon bg-icon-blue"><i class="bi bi-cash-stack"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Parcelas Ativas</div>
+                        <div class="kpi-value">R$ <span
+                                th:text="${#numbers.formatDecimal(totalParcelasRestantes, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </div>
+                        <small class="fw-bold" style="color: var(--text-muted)">Restante total</small>
+                    </div>
+                    <div class="kpi-icon bg-icon-amber"><i class="bi bi-calendar-check"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Investido</div>
+                        <div class="kpi-value">R$ <span
+                                th:text="${#numbers.formatDecimal(totalInvestido, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </div>
+                        <small class="text-success fw-bold"><i class="bi bi-arrow-up"></i> Patrimônio</small>
+                    </div>
+                    <div class="kpi-icon bg-icon-green"><i class="bi bi-graph-up-arrow"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Cartões Ativos</div>
+                        <div class="kpi-value" th:text="${totalCartoes}">0</div>
+                        <small class="fw-bold" style="color: var(--text-muted)">Cadastrados</small>
+                    </div>
+                    <div class="kpi-icon bg-icon-purple"><i class="bi bi-credit-card"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Gráfico Gastos por Mês -->
+            <div class="col-md-8">
+                <div class="chart-card">
+                    <h6 class="fw-bold mb-3" style="color: var(--text-color)">Gastos por Mês</h6>
+                    <canvas id="chartGastos" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Acesso Rápido -->
+            <div class="col-md-4">
+                <h6 class="fw-bold mb-3" style="color: var(--text-color)">Acesso Rápido</h6>
+                <div class="kpi-card p-0 overflow-hidden">
+                    <div class="list-group list-group-flush">
+                        <a href="/gastos"
+                            class="list-group-item list-group-item-action p-3 d-flex align-items-center gap-3"
+                            style="background: var(--card-bg); border-color: var(--border-color);">
+                            <i class="bi bi-plus-circle-fill fs-5" style="color: var(--primary-color);"></i>
+                            <div>
+                                <div class="fw-bold" style="color: var(--text-color)">Registrar Gasto</div>
+                                <small style="color: var(--text-muted)">Adicionar nova despesa</small>
+                            </div>
+                        </a>
+                        <a href="/cartoes"
+                            class="list-group-item list-group-item-action p-3 d-flex align-items-center gap-3"
+                            style="background: var(--card-bg); border-color: var(--border-color);">
+                            <i class="bi bi-credit-card-fill fs-5" style="color: var(--primary-color);"></i>
+                            <div>
+                                <div class="fw-bold" style="color: var(--text-color)">Meus Cartões</div>
+                                <small style="color: var(--text-muted)">Gerenciar cartões</small>
+                            </div>
+                        </a>
+                        <a href="/investimentos"
+                            class="list-group-item list-group-item-action p-3 d-flex align-items-center gap-3"
+                            style="background: var(--card-bg); border-color: var(--border-color);">
+                            <i class="bi bi-graph-up fs-5" style="color: var(--primary-color);"></i>
+                            <div>
+                                <div class="fw-bold" style="color: var(--text-color)">Investimentos</div>
+                                <small style="color: var(--text-muted)">Ver carteira</small>
+                            </div>
+                        </a>
+                        <a href="/parcelas"
+                            class="list-group-item list-group-item-action p-3 d-flex align-items-center gap-3"
+                            style="background: var(--card-bg); border-color: var(--border-color);">
+                            <i class="bi bi-calendar-check fs-5" style="color: var(--primary-color);"></i>
+                            <div>
+                                <div class="fw-bold" style="color: var(--text-color)">Parcelas</div>
+                                <small style="color: var(--text-muted)">Controlar parcelamentos</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimos Gastos -->
+        <div class="row g-4 mt-2">
+            <div class="col-md-12">
+                <h6 class="fw-bold mb-3" style="color: var(--text-color)">Últimos Gastos</h6>
+                <div class="table-card p-0">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4 py-3">Descrição</th>
+                                <th>Categoria</th>
+                                <th>Cartão</th>
+                                <th>Tipo</th>
+                                <th class="text-end pe-4">Valor</th>
+                                <th class="text-end pe-4">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="g : ${ultimosGastos}">
+                                <td class="ps-4 fw-bold" style="color: var(--text-color)" th:text="${g.descricao}"></td>
+                                <td><span class="badge-cat"
+                                        th:style="'background-color:' + (${g.categoria != null} ? ${g.categoria.cor} : '#6b7280') + '20; color:' + (${g.categoria != null} ? ${g.categoria.cor} : '#6b7280')"
+                                        th:text="${g.categoria != null ? g.categoria.nome : 'Sem categoria'}"></span>
+                                </td>
+                                <td style="color: var(--text-muted)"
+                                    th:text="${g.cartao != null ? g.cartao.nome : 'Dinheiro/PIX'}"></td>
+                                <td><span class="badge"
+                                        th:classappend="${g.tipo == 'FIXO'} ? 'bg-info' : 'bg-secondary'"
+                                        th:text="${g.tipo}"></span></td>
+                                <td class="text-end pe-4 fw-bold text-danger"
+                                    th:text="'R$ ' + ${#numbers.formatDecimal(g.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td class="text-end pe-4" style="color: var(--text-muted)"
+                                    th:text="${#temporals.format(g.data, 'dd/MM/yyyy')}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(ultimosGastos)}">
+                                <td colspan="6" class="text-center py-4" style="color: var(--text-muted)">Nenhum gasto
+                                    registrado ainda.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const meses = /*[[${mesesLabels}]]*/[];
+        const valores = /*[[${valoresMensais}]]*/[];
+        const isDark = document.body.classList.contains('dark-mode');
+
+        new Chart(document.getElementById('chartGastos'), {
+            type: 'bar',
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: 'Gastos (R$)',
+                    data: valores,
+                    backgroundColor: isDark ? 'rgba(99, 102, 241, 0.6)' : 'rgba(79, 70, 229, 0.7)',
+                    borderColor: '#6366f1',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
+                        ticks: { color: isDark ? '#94a3b8' : '#6b7280', callback: v => 'R$ ' + v.toLocaleString('pt-BR') }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: isDark ? '#94a3b8' : '#6b7280' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

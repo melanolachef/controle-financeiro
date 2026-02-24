@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Investimentos | Controle Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #4f46e5;
+            --dark-bg: #111827;
+            --light-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --light-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--dark-bg);
+            color: #9ca3af;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: #d1d5db;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-color);
+            margin-top: 5px;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .bg-icon-green {
+            background-color: #f0fdf4;
+            color: #22c55e;
+        }
+
+        .bg-icon-blue {
+            background-color: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .bg-icon-purple {
+            background-color: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        body.dark-mode .bg-icon-green {
+            background-color: rgba(34, 197, 94, 0.15);
+        }
+
+        body.dark-mode .bg-icon-blue {
+            background-color: rgba(59, 130, 246, 0.15);
+        }
+
+        body.dark-mode .bg-icon-purple {
+            background-color: rgba(139, 92, 246, 0.15);
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: var(--card-bg);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table td {
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 28px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+        }
+
+        .btn-primary-custom:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        .badge-tipo {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-rf {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+
+        .badge-rv {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .badge-cripto {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .badge-fundo {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body th:classappend="${globalConfig.temaEscuro ? 'dark-mode' : ''}"
+    th:style="'--primary-color:' + ${globalConfig.corPrimaria}">
+
+    <div class="sidebar">
+        <a href="/" class="brand"><i class="bi bi-wallet2"
+                style="color: var(--primary-color);"></i><span>Financeiro</span></a>
+        <nav>
+            <div class="menu-label">Principal</div>
+            <a href="/" class="nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            <div class="menu-label">Movimentações</div>
+            <a href="/gastos" class="nav-link"><i class="bi bi-cash-stack"></i> Gastos</a>
+            <a href="/cartoes" class="nav-link"><i class="bi bi-credit-card-fill"></i> Cartões</a>
+            <a href="/parcelas" class="nav-link"><i class="bi bi-calendar-check"></i> Parcelas</a>
+            <div class="menu-label">Patrimônio</div>
+            <a href="/investimentos" class="nav-link active"><i class="bi bi-graph-up-arrow"></i> Investimentos</a>
+            <div class="menu-label">Sistema</div>
+            <a href="/configuracoes" class="nav-link"><i class="bi bi-gear-fill"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto">
+            <form th:action="@{/logout}" method="post">
+                <button class="nav-link bg-transparent border-0 w-100 text-start text-danger"><i
+                        class="bi bi-box-arrow-left"></i> Sair</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold m-0" style="color: var(--text-color)">Investimentos</h2>
+                <p class="m-0" style="color: var(--text-muted)">Acompanhe sua carteira de investimentos</p>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Total Investido</div>
+                        <div class="kpi-value">R$ <span
+                                th:text="${#numbers.formatDecimal(totalInvestido, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon bg-icon-blue"><i class="bi bi-piggy-bank"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Valor Atual</div>
+                        <div class="kpi-value">R$ <span
+                                th:text="${#numbers.formatDecimal(totalAtual, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon bg-icon-green"><i class="bi bi-graph-up"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kpi-card d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="kpi-title">Rentabilidade</div>
+                        <div class="kpi-value" th:classappend="${rentabilidade >= 0} ? 'text-success' : 'text-danger'">
+                            <span
+                                th:text="${#numbers.formatDecimal(rentabilidade, 1, 'POINT', 2, 'COMMA')}">0,00</span>%
+                        </div>
+                    </div>
+                    <div class="kpi-icon bg-icon-purple"><i class="bi bi-percent"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="form-card mb-4">
+            <h6 class="fw-bold mb-3" style="color: var(--text-color)">
+                <i class="bi bi-plus-circle"></i>
+                <span th:text="${novoInvestimento.id != null ? 'Editar Investimento' : 'Novo Investimento'}">Novo
+                    Investimento</span>
+            </h6>
+            <form th:action="@{/investimentos/salvar}" th:object="${novoInvestimento}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label" style="color: var(--text-muted)">Nome</label>
+                        <input type="text" class="form-control" th:field="*{nome}" placeholder="Ex: Tesouro Selic"
+                            required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Tipo</label>
+                        <select class="form-select" th:field="*{tipo}" required>
+                            <option value="RENDA_FIXA">Renda Fixa</option>
+                            <option value="RENDA_VARIAVEL">Renda Variável</option>
+                            <option value="CRIPTO">Criptomoedas</option>
+                            <option value="FUNDO">Fundo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Valor Investido</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{valorInvestido}"
+                            placeholder="1000,00" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Valor Atual</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{valorAtual}"
+                            placeholder="1050,00" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Data Aplicação</label>
+                        <input type="date" class="form-control" th:field="*{dataAplicacao}" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label" style="color: var(--text-muted)">Inst.</label>
+                        <input type="text" class="form-control" th:field="*{instituicao}" placeholder="XP">
+                    </div>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control" th:field="*{observacao}"
+                            placeholder="Observação (opcional)">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2"><i class="bi bi-check-lg"></i>
+                            Salvar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabela -->
+        <div class="table-card p-0">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">Nome</th>
+                        <th>Tipo</th>
+                        <th>Instituição</th>
+                        <th class="text-end">Investido</th>
+                        <th class="text-end">Atual</th>
+                        <th class="text-end">Rent. %</th>
+                        <th class="text-end">Data</th>
+                        <th class="text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="i : ${investimentos}">
+                        <td class="ps-4 fw-bold" th:text="${i.nome}"></td>
+                        <td>
+                            <span class="badge-tipo"
+                                th:classappend="${i.tipo == 'RENDA_FIXA'} ? 'badge-rf' : (${i.tipo == 'RENDA_VARIAVEL'} ? 'badge-rv' : (${i.tipo == 'CRIPTO'} ? 'badge-cripto' : 'badge-fundo'))"
+                                th:text="${i.tipo.replace('_', ' ')}"></span>
+                        </td>
+                        <td style="color: var(--text-muted)" th:text="${i.instituicao ?: '-'}"></td>
+                        <td class="text-end"
+                            th:text="'R$ ' + ${#numbers.formatDecimal(i.valorInvestido, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td class="text-end fw-bold"
+                            th:text="'R$ ' + ${#numbers.formatDecimal(i.valorAtual, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td class="text-end fw-bold"
+                            th:classappend="${i.rentabilidade != null && i.rentabilidade >= 0} ? 'text-success' : 'text-danger'">
+                            <span th:if="${i.rentabilidade != null}">
+                                <i th:classappend="${i.rentabilidade >= 0} ? 'bi-arrow-up' : 'bi-arrow-down'"
+                                    class="bi"></i>
+                                <span
+                                    th:text="${#numbers.formatDecimal(i.rentabilidade, 1, 'POINT', 2, 'COMMA') + '%'}"></span>
+                            </span>
+                            <span th:unless="${i.rentabilidade != null}">-</span>
+                        </td>
+                        <td class="text-end" style="color: var(--text-muted)"
+                            th:text="${#temporals.format(i.dataAplicacao, 'dd/MM/yyyy')}"></td>
+                        <td class="text-end pe-4">
+                            <a th:href="@{'/investimentos/editar/' + ${i.id}}"
+                                class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                            <a th:href="@{'/investimentos/excluir/' + ${i.id}}" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Excluir este investimento?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(investimentos)}">
+                        <td colspan="8" class="text-center py-4" style="color: var(--text-muted)">Nenhum investimento
+                            registrado.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

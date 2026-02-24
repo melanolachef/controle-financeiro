@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Parcelas | Controle Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #4f46e5;
+            --dark-bg: #111827;
+            --light-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --light-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--dark-bg);
+            color: #9ca3af;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand:hover {
+            color: white;
+            opacity: 0.9;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: #d1d5db;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: var(--card-bg);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table td {
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 28px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+        }
+
+        .btn-primary-custom:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background-color: var(--border-color);
+        }
+
+        .progress-bar {
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--primary-color), #818cf8);
+        }
+    </style>
+</head>
+
+<body th:classappend="${globalConfig.temaEscuro ? 'dark-mode' : ''}"
+    th:style="'--primary-color:' + ${globalConfig.corPrimaria}">
+
+    <div class="sidebar">
+        <a href="/" class="brand"><i class="bi bi-wallet2"
+                style="color: var(--primary-color);"></i><span>Financeiro</span></a>
+        <nav>
+            <div class="menu-label">Principal</div>
+            <a href="/" class="nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            <div class="menu-label">Movimentações</div>
+            <a href="/gastos" class="nav-link"><i class="bi bi-cash-stack"></i> Gastos</a>
+            <a href="/cartoes" class="nav-link"><i class="bi bi-credit-card-fill"></i> Cartões</a>
+            <a href="/parcelas" class="nav-link active"><i class="bi bi-calendar-check"></i> Parcelas</a>
+            <div class="menu-label">Patrimônio</div>
+            <a href="/investimentos" class="nav-link"><i class="bi bi-graph-up-arrow"></i> Investimentos</a>
+            <div class="menu-label">Sistema</div>
+            <a href="/configuracoes" class="nav-link"><i class="bi bi-gear-fill"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto">
+            <form th:action="@{/logout}" method="post">
+                <button class="nav-link bg-transparent border-0 w-100 text-start text-danger"><i
+                        class="bi bi-box-arrow-left"></i> Sair</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold m-0" style="color: var(--text-color)">Parcelas</h2>
+                <p class="m-0" style="color: var(--text-muted)">Controle suas compras parceladas</p>
+            </div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="form-card mb-4">
+            <h6 class="fw-bold mb-3" style="color: var(--text-color)">
+                <i class="bi bi-plus-circle"></i>
+                <span th:text="${novaParcela.id != null ? 'Editar Parcela' : 'Nova Parcela'}">Nova Parcela</span>
+            </h6>
+            <form th:action="@{/parcelas/salvar}" th:object="${novaParcela}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label" style="color: var(--text-muted)">Descrição</label>
+                        <input type="text" class="form-control" th:field="*{descricao}" placeholder="Ex: iPhone 15"
+                            required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Valor Total (R$)</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{valorTotal}"
+                            placeholder="5000,00" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label" style="color: var(--text-muted)">Parcelas</label>
+                        <input type="number" class="form-control" th:field="*{numeroParcelas}" min="1" placeholder="12"
+                            required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label" style="color: var(--text-muted)">Atual</label>
+                        <input type="number" class="form-control" th:field="*{parcelaAtual}" min="1" placeholder="1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Data Início</label>
+                        <input type="date" class="form-control" th:field="*{dataInicio}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="color: var(--text-muted)">Cartão</label>
+                        <select class="form-select" th:field="*{cartao.id}">
+                            <option value="">Selecione</option>
+                            <option th:each="ct : ${cartoes}" th:value="${ct.id}" th:text="${ct.nome}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label" style="color: var(--text-muted)">Status</label>
+                        <select class="form-select" th:field="*{status}">
+                            <option value="ATIVA">Ativa</option>
+                            <option value="QUITADA">Quitada</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary-custom px-4 py-2"><i class="bi bi-check-lg"></i>
+                            Salvar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Parcelas Ativas -->
+        <h6 class="fw-bold mb-3" style="color: var(--text-color)"><i class="bi bi-clock-fill text-warning"></i> Parcelas
+            Ativas</h6>
+        <div class="table-card p-0 mb-4">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">Descrição</th>
+                        <th>Cartão</th>
+                        <th>Valor Parcela</th>
+                        <th>Progresso</th>
+                        <th>Restante</th>
+                        <th class="text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${parcelasAtivas}">
+                        <td class="ps-4 fw-bold" th:text="${p.descricao}"></td>
+                        <td style="color: var(--text-muted)" th:text="${p.cartao != null ? p.cartao.nome : '-'}"></td>
+                        <td class="fw-bold"
+                            th:text="'R$ ' + ${#numbers.formatDecimal(p.valorParcela, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td style="min-width: 200px;">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1">
+                                    <div class="progress-bar"
+                                        th:style="'width:' + ${(p.parcelaAtual * 100) / p.numeroParcelas} + '%'"></div>
+                                </div>
+                                <small class="fw-bold" style="color: var(--text-muted)"
+                                    th:text="${p.parcelaAtual + '/' + p.numeroParcelas}"></small>
+                            </div>
+                        </td>
+                        <td class="text-danger fw-bold"
+                            th:text="'R$ ' + ${#numbers.formatDecimal(p.valorParcela * (p.numeroParcelas - p.parcelaAtual + 1), 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+                        <td class="text-end pe-4">
+                            <a th:href="@{'/parcelas/editar/' + ${p.id}}" class="btn btn-sm btn-outline-primary me-1"><i
+                                    class="bi bi-pencil"></i></a>
+                            <a th:href="@{'/parcelas/excluir/' + ${p.id}}" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Excluir esta parcela?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(parcelasAtivas)}">
+                        <td colspan="6" class="text-center py-4" style="color: var(--text-muted)">Nenhuma parcela ativa.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Parcelas Quitadas -->
+        <h6 class="fw-bold mb-3" style="color: var(--text-color)"><i class="bi bi-check-circle-fill text-success"></i>
+            Parcelas Quitadas</h6>
+        <div class="table-card p-0">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">Descrição</th>
+                        <th>Cartão</th>
+                        <th>Valor Total</th>
+                        <th>Parcelas</th>
+                        <th class="text-end pe-4">Data Início</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${parcelasQuitadas}">
+                        <td class="ps-4 fw-bold" th:text="${p.descricao}"></td>
+                        <td style="color: var(--text-muted)" th:text="${p.cartao != null ? p.cartao.nome : '-'}"></td>
+                        <td class="text-success fw-bold"
+                            th:text="'R$ ' + ${#numbers.formatDecimal(p.valorTotal, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td th:text="${p.numeroParcelas + 'x'}"></td>
+                        <td class="text-end pe-4" style="color: var(--text-muted)"
+                            th:text="${#temporals.format(p.dataInicio, 'dd/MM/yyyy')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(parcelasQuitadas)}">
+                        <td colspan="5" class="text-center py-4" style="color: var(--text-muted)">Nenhuma parcela
+                            quitada.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
